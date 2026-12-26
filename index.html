@@ -250,21 +250,38 @@
 
     .quiz-options {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 0.75rem;
     }
 
+    /* Adaptació responsiva per a tauletes i mòbils */
+    @media (max-width: 768px) {
+      .quiz-options {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .option-btn {
-      padding: 0.95rem 1rem;
+      padding: 0.85rem 0.75rem;
       background-color: var(--bg-color);
       border: 2px solid var(--border-color);
       border-radius: 0.75rem;
       color: var(--text-primary);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
     }
 
     .option-btn:hover:not(:disabled) {
