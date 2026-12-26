@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pictogrames de Seguretat | IES Algarb</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- KaTeX per al renderitzat de fórmules i símbols científics -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --surface-color: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #cbd5e1;
+      --accent-color: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger-red: #dc2626;
+      --success-green: #16a34a;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --accent-color: #3b82f6;
+      --accent-hover: #60a5fa;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Capçalera institucional */
+    header {
+      background-color: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .theme-toggle {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent-color);
+    }
+
+    /* Contenidor principal */
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    /* Pestanyes de navegació */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.75rem 1rem;
+      background-color: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-color);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    /* Avís anti-trampes */
+    .alert-banner {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    [data-theme="dark"] .alert-banner {
+      background-color: #451a03;
+      color: #fde68a;
+      border-color: #b45309;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* Imatges SGA i fallback */
+    .ghs-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 2px dashed var(--danger-red);
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      color: #dc2626;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: #fef2f2;
+    }
+
+    /* --- ESTILS DEL QUIZ --- */
+    .quiz-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent-color);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .quiz-pictogram-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 1rem auto 1.5rem;
+      width: 170px;
+      height: 170px;
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 0.75rem;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      padding: 0.9rem 1rem;
+      background-color: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-radius: 0.75rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-color);
+    }
+
+    .option-btn.correct {
+      background-color: #dcfce7;
+      border-color: var(--success-green);
+      color: #166534;
+    }
+
+    .option-btn.wrong {
+      background-color: #fee2e2;
+      border-color: var(--danger-red);
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      background-color: var(--bg-color);
+      border-left: 4px solid var(--accent-color);
+      display: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.65rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* --- ESTILS DEL MEMORY --- */
+    .memory-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .mem-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.45s;
+      transform-style: preserve-3d;
+    }
+
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-front, .mem-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 0.75rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.45rem;
+      border: 2px solid var(--border-color);
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.08);
+    }
+
+    .mem-front {
+      background: linear-gradient(135deg, var(--accent-color), #1e40af);
+      color: #ffffff;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .mem-back {
+      background-color: #ffffff;
+      color: #0f172a;
+      transform: rotateY(180deg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .mem-card.matched .mem-back {
+      border-color: var(--success-green);
+      background-color: #f0fdf4;
+    }
+
+    /* --- ESTILS GUIA D'ESTUDI --- */
+    .study-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .study-item {
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .study-icon {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 0.5rem;
+      padding: 4px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+    }
+
+    .study-info h3 {
+      font-size: 1rem;
+      color: var(--accent-color);
+      margin-bottom: 0.25rem;
+    }
+
+    .study-info p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .study-code {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <h1>IES Algarb · Física i Química</h1>
+        <p>Pictogrames de seguretat (2n / 3r d'ESO)</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Canviar tema">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Mode fosc</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quiz">📝 Quiz de Cartes</button>
+      <button class="tab-btn" data-tab="memory">🧠 Joc de Memory</button>
+      <button class="tab-btn" data-tab="study">📖 Guia d'Estudi</button>
+    </div>
+
+    <div id="cheatAlert" class="alert-banner">
+      ⚠️ <strong>Mode estudi activat:</strong> Per evitar consultes durant la prova, s'han reiniciat automàticament les partides del <em>Quiz</em> i del <em>Memory</em>.
+    </div>
+
+    <!-- PESTAÑA 1: QUIZ -->
+    <section id="tab-quiz" class="tab-panel active">
+      <div class="card">
+        <div id="quizActive">
+          <div class="quiz-stats">
+            <span id="quizCounter">Pregunta 1 de 9</span>
+            <span id="quizScore">Encerts: 0</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="quizProgress"></div>
+          </div>
+
+          <h2 style="text-align: center; font-size: 1.15rem;">Quin perill indica aquest pictograma?</h2>
+
+          <div class="quiz-pictogram-box" id="quizImage"></div>
+
+          <div class="quiz-options" id="quizOptions"></div>
+
+          <div class="quiz-feedback" id="quizFeedback">
+            <p id="feedbackText"></p>
+            <button class="btn-primary" id="nextQuestionBtn">Següent pregunta →</button>
+          </div>
+        </div>
+
+        <div id="quizEnd" style="display: none; text-align: center; padding: 1.5rem 0;">
+          <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">🎉 Has completat el Quiz!</h2>
+          <p id="finalScoreText" style="font-size: 1.15rem; color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+          <button class="btn-primary" id="restartQuizBtn">Tornar a jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: MEMORY -->
+    <section id="tab-memory" class="tab-panel">
+      <div class="card">
+        <div class="memory-controls">
+          <div>
+            <strong>Parelles trobades:</strong> <span id="memMatches">0</span> / 9 &nbsp;|&nbsp;
+            <strong>Intents:</strong> <span id="memMoves">0</span>
+          </div>
+          <button class="btn-primary" style="margin-top: 0;" id="restartMemBtn">Barrejar de nou</button>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div id="memoryWin" style="display:none; text-align:center; margin-top:1.5rem; font-weight:700; color:var(--success-green); font-size:1.15rem;">
+          🏆 Enhorabona! Has emparellat tots els pictogrames de seguretat!
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: GUIA D'ESTUDI -->
+    <section id="tab-study" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-bottom: 0.5rem;">Sistema SGA / CLP: Els 9 pictogrames de perill</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.95rem;">
+          Repassa el significat de cada símbol oficial abans de tornar a posar-te a prova.
+        </p>
+        <div class="study-grid" id="studyGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>IES Algarb · Departament de Física i Química · Material interactiu per a 2n i 3r d'ESO</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // Funcions d'involucració de KaTeX (mInline i mBlock)
+    // =========================================================================
+    function mInline(tex) {
+      if (typeof katex !== 'undefined') {
+        return katex.renderToString(tex, { throwOnError: false, displayMode: false });
+      }
+      return tex;
+    }
+
+    function mBlock(tex) {
+      if (typeof katex !== 'undefined') {
+        return katex.renderToString(tex, { throwOnError: false, displayMode: true });
+      }
+      return tex;
+    }
+
+    // =========================================================================
+    // Dades dels 9 pictogrames oficials SGA/CLP (rutes locals a img/)
+    // =========================================================================
+    const PICTOGRAMS = [
+      {
+        id: 'ghs01',
+        code: 'GHS01',
+        name: 'Explosiu',
+        desc: 'Substàncies que poden explotar per foc, calor, xoc o fricció.',
+        exampleTex: '\\text{NH}_4\\text{NO}_3',
+        imgUrl: 'img/ghs01.svg'
+      },
+      {
+        id: 'ghs02',
+        code: 'GHS02',
+        name: 'Inflamable',
+        desc: 'Productes que s\'encenen fàcilment en contacte amb una espurna, flama o calor.',
+        exampleTex: '\\text{CH}_3\\text{CH}_2\\text{OH}',
+        imgUrl: 'img/ghs02.svg'
+      },
+      {
+        id: 'ghs03',
+        code: 'GHS03',
+        name: 'Comburent',
+        desc: 'Substàncies que poden provocar o agreujar un incendi aportant oxigen.',
+        exampleTex: '\\text{H}_2\\text{O}_2',
+        imgUrl: 'img/ghs03.svg'
+      },
+      {
+        id: 'ghs04',
+        code: 'GHS04',
+        name: 'Gas a pressió',
+        desc: 'Conté gas comprimit o liquat; pot explotar si s\'escalfa.',
+        exampleTex: '\\text{CO}_2 / \\text{N}_2',
+        imgUrl: 'img/ghs04.svg'
+      },
+      {
+        id: 'ghs05',
+        code: 'GHS05',
+        name: 'Corrosiu',
+        desc: 'Pot destruir metalls i provocar cremades greus a la pell i als ulls.',
+        exampleTex: '\\text{HCl} / \\text{NaOH}',
+        imgUrl: 'img/ghs05.svg'
+      },
+      {
+        id: 'ghs06',
+        code: 'GHS06',
+        name: 'Toxicitat aguda',
+        desc: 'Substàncies molt tòxiques que poden ser mortals en petites dosis.',
+        exampleTex: '\\text{NaCN}',
+        imgUrl: 'img/ghs06.svg'
+      },
+      {
+        id: 'ghs07',
+        code: 'GHS07',
+        name: 'Perill per a la salut / Irritant',
+        desc: 'Pot causar irritació a la pell o ulls, al·lèrgies o somnolència.',
+        exampleTex: '\\text{NaClO}',
+        imgUrl: 'img/ghs07.svg'
+      },
+      {
+        id: 'ghs08',
+        code: 'GHS08',
+        name: 'Perill greu per a la salut',
+        desc: 'Pot provocar càncer, defectes genètics o danyar òrgans a llarg termini.',
+        exampleTex: '\\text{CH}_3\\text{OH}',
+        imgUrl: 'img/ghs08.svg'
+      },
+      {
+        id: 'ghs09',
+        code: 'GHS09',
+        name: 'Perillós per al medi ambient',
+        desc: 'Molt tòxic per als organismes aquàtics i els ecosistemes.',
+        exampleTex: '\\text{CuSO}_4',
+        imgUrl: 'img/ghs09.svg'
+      }
+    ];
+
+    // Renderitzador d'imatge amb fallback visual si falta el fitxer local
+    function renderImgTag(p) {
+      return `
+        <img class="ghs-img"
+             src="${p.imgUrl}"
+             alt="Pictograma ${p.name} (${p.code})"
+             onerror="this.outerHTML='<div class=&quot;img-fallback&quot;><span>${p.code}</span><small>Falta ${p.imgUrl}</small></div>';">
+      `;
+    }
+
+    // =========================================================================
+    // Mode Lluminós / Fosc
+    // =========================================================================
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Mode lluminós';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Mode fosc';
+      }
+    }
+
+    setTheme(localStorage.getItem('theme') || 'light');
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // =========================================================================
+    // Navegació per pestanyes i lògica anti-trampes
+    // =========================================================================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const cheatAlert = document.getElementById('cheatAlert');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(`tab-${target}`).classList.add('active');
+
+        if (target === 'study') {
+          initQuiz();
+          initMemory();
+          cheatAlert.style.display = 'block';
+        } else {
+          cheatAlert.style.display = 'none';
+        }
+      });
+    });
+
+    // =========================================================================
+    // Lògica del Quiz
+    // =========================================================================
+    let quizOrder = [];
+    let currentQ = 0;
+    let score = 0;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function initQuiz() {
+      quizOrder = shuffle(PICTOGRAMS);
+      currentQ = 0;
+      score = 0;
+      document.getElementById('quizActive').style.display = 'block';
+      document.getElementById('quizEnd').style.display = 'none';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = quizOrder[currentQ];
+      document.getElementById('quizCounter').textContent = `Pregunta ${currentQ + 1} de ${quizOrder.length}`;
+      document.getElementById('quizScore').textContent = `Encerts: ${score}`;
+      document.getElementById('quizProgress').style.width = `${(currentQ / quizOrder.length) * 100}%`;
+      document.getElementById('quizImage').innerHTML = renderImgTag(item);
+      document.getElementById('quizFeedback').style.display = 'none';
+
+      const distractors = shuffle(PICTOGRAMS.filter(p => p.id !== item.id)).slice(0, 3);
+      const options = shuffle([item, ...distractors]);
+
+      const optionsBox = document.getElementById('quizOptions');
+      optionsBox.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.name;
+        btn.addEventListener('click', () => handleAnswer(btn, opt.id === item.id, item));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(clickedBtn, isCorrect, item) {
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        score++;
+        clickedBtn.classList.add('correct');
+        document.getElementById('feedbackText').innerHTML =
+          `✅ <strong>Correcte!</strong> (${item.code}) ${item.desc}`;
+      } else {
+        clickedBtn.classList.add('wrong');
+        allBtns.forEach(b => {
+          if (b.textContent === item.name) b.classList.add('correct');
+        });
+        document.getElementById('feedbackText').innerHTML =
+          `❌ <strong>Incorrecte.</strong> Aquest pictograma és <strong>${item.name}</strong> (${item.code}): ${item.desc}`;
+      }
+
+      document.getElementById('quizScore').textContent = `Encerts: ${score}`;
+      document.getElementById('quizFeedback').style.display = 'block';
+    }
+
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      currentQ++;
+      if (currentQ < quizOrder.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('quizActive').style.display = 'none';
+        document.getElementById('quizEnd').style.display = 'block';
+        document.getElementById('finalScoreText').textContent =
+          `Has aconseguit ${score} de ${quizOrder.length} encerts (${Math.round((score / quizOrder.length) * 100)}%).`;
+      }
+    });
+
+    document.getElementById('restartQuizBtn').addEventListener('click', initQuiz);
+
+    // =========================================================================
+    // Lògica del Memory
+    // =========================================================================
+    let memFlipped = [];
+    let memMatches = 0;
+    let memMoves = 0;
+    let memLocked = false;
+
+    function initMemory() {
+      memFlipped = [];
+      memMatches = 0;
+      memMoves = 0;
+      memLocked = false;
+      document.getElementById('memMatches').textContent = '0';
+      document.getElementById('memMoves').textContent = '0';
+      document.getElementById('memoryWin').style.display = 'none';
+
+      const deck = [];
+      PICTOGRAMS.forEach(p => {
+        deck.push({ pairId: p.id, content: renderImgTag(p) });
+        deck.push({ pairId: p.id, content: p.name });
+      });
+
+      const shuffled = shuffle(deck);
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+
+      shuffled.forEach(cardData => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.pairId = cardData.pairId;
+
+        card.innerHTML = `
+          <div class="mem-inner">
+            <div class="mem-front">?</div>
+            <div class="mem-back">${cardData.content}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => flipCard(card));
+        grid.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (memLocked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      memFlipped.push(card);
+
+      if (memFlipped.length === 2) {
+        memMoves++;
+        document.getElementById('memMoves').textContent = memMoves;
+        memLocked = true;
+
+        const [c1, c2] = memFlipped;
+        if (c1.dataset.pairId === c2.dataset.pairId) {
+          c1.classList.add('matched');
+          c2.classList.add('matched');
+          memMatches++;
+          document.getElementById('memMatches').textContent = memMatches;
+          memFlipped = [];
+          memLocked = false;
+
+          if (memMatches === PICTOGRAMS.length) {
+            document.getElementById('memoryWin').style.display = 'block';
+          }
+        } else {
+          setTimeout(() => {
+            c1.classList.remove('flipped');
+            c2.classList.remove('flipped');
+            memFlipped = [];
+            memLocked = false;
+          }, 850);
+        }
+      }
+    }
+
+    document.getElementById('restartMemBtn').addEventListener('click', initMemory);
+
+    // =========================================================================
+    // Guia d'estudi (amb KaTeX)
+    // =========================================================================
+    function renderStudyGuide() {
+      const grid = document.getElementById('studyGrid');
+      grid.innerHTML = '';
+      PICTOGRAMS.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'study-item';
+        item.innerHTML = `
+          <div class="study-icon">${renderImgTag(p)}</div>
+          <div class="study-info">
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+            <p style="font-size:0.8rem;"><strong>Exemple:</strong> ${mInline(p.exampleTex)}</p>
+            <span class="study-code">${p.code}</span>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initQuiz();
+      initMemory();
+      setTimeout(renderStudyGuide, 150);
+    });
+  </script>
+</body>
+</html>
