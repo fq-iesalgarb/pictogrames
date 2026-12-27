@@ -183,12 +183,18 @@
       box-shadow: var(--shadow);
     }
 
-    /* Imatges SGA i fallback */
+    /* Imatges SGA clicables i fallback */
     .ghs-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .ghs-img:hover {
+      transform: scale(1.05);
     }
 
     .img-fallback {
@@ -239,13 +245,21 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin: 1rem auto 1.5rem;
+      margin: 1rem auto 0.5rem;
       width: 180px;
       height: 180px;
       background: #ffffff;
       border-radius: 1rem;
       padding: 0.75rem;
       box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+      cursor: zoom-in;
+    }
+
+    .zoom-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
     }
 
     .quiz-options {
@@ -341,6 +355,13 @@
       display: flex;
       gap: 1rem;
       align-items: flex-start;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .study-item:hover {
+      border-color: var(--accent-color);
+      box-shadow: var(--shadow);
     }
 
     .study-icon {
@@ -373,6 +394,100 @@
       border-radius: 4px;
       background: var(--surface-color);
       border: 1px solid var(--border-color);
+    }
+
+    /* --- MODAL / LIGHTBOX PER AMPLIAR EL PICTOGRAMA --- */
+    .img-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .img-modal.open {
+      display: flex;
+    }
+
+    .img-modal-content {
+      position: relative;
+      background: var(--surface-color);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      max-width: min(92vw, 520px);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      overflow: auto;
+    }
+
+    .img-modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+
+    .img-modal-close:hover {
+      background: var(--danger-red);
+      color: #ffffff;
+      border-color: var(--danger-red);
+    }
+
+    .img-modal-frame {
+      background: #ffffff;
+      border-radius: 0.85rem;
+      padding: 0.75rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: min(75vw, 340px);
+      height: min(75vw, 340px);
+      box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+    }
+
+    #modalImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-modal-caption {
+      text-align: center;
+      max-width: 440px;
+    }
+
+    .img-modal-caption h3 {
+      font-size: 1.2rem;
+      color: var(--accent-color);
+      margin-bottom: 0.25rem;
+    }
+
+    .img-modal-caption p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
     }
 
     footer {
@@ -425,6 +540,7 @@
           <h2 style="text-align: center; font-size: 1.15rem;">Quin perill indica aquest pictograma?</h2>
 
           <div class="quiz-pictogram-box" id="quizImage"></div>
+          <p class="zoom-hint">🔍 Fes clic sobre el pictograma per veure'l més gran</p>
 
           <div class="quiz-options" id="quizOptions"></div>
 
@@ -447,12 +563,28 @@
       <div class="card">
         <h2 style="margin-bottom: 0.5rem;">Sistema SGA / CLP: Els 9 pictogrames de perill</h2>
         <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.95rem;">
-          Repassa el significat de cada símbol oficial abans de tornar a posar-te a prova.
+          Repassa el significat de cada símbol oficial abans de tornar a posar-te a prova. <strong>Fes clic sobre qualsevol targeta</strong> per veure el pictograma ampliat.
         </p>
         <div class="study-grid" id="studyGrid"></div>
       </div>
     </section>
   </main>
+
+  <!-- MODAL LIGHTBOX -->
+  <div id="imgModal" class="img-modal" role="dialog" aria-modal="true" aria-label="Vista ampliada del pictograma">
+    <div class="img-modal-content">
+      <button class="img-modal-close" id="modalClose" aria-label="Tancar imatge">&times;</button>
+      <div class="img-modal-frame">
+        <img id="modalImg" src="" alt="">
+      </div>
+      <div class="img-modal-caption" id="modalCaption" style="display: none;">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <p id="modalExample" style="font-size: 0.85rem;"></p>
+        <span class="study-code" id="modalCode"></span>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <p>IES Algarb · Departament de Física i Química · Material interactiu per a 2n i 3r d'ESO</p>
@@ -565,6 +697,48 @@
     }
 
     // =========================================================================
+    // Visor Modal (Lightbox) per veure el pictograma més gran
+    // =========================================================================
+    const imgModal = document.getElementById('imgModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaption');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalExample = document.getElementById('modalExample');
+    const modalCode = document.getElementById('modalCode');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(p, showCaption = true) {
+      modalImg.src = p.imgUrl;
+      modalImg.alt = showCaption ? `Pictograma ${p.name} (${p.code})` : 'Pictograma ampliat';
+
+      if (showCaption) {
+        modalTitle.textContent = p.name;
+        modalDesc.textContent = p.desc;
+        modalExample.innerHTML = `<strong>Exemple:</strong> ${mInline(p.exampleTex)}`;
+        modalCode.textContent = p.code;
+        modalCaption.style.display = 'block';
+      } else {
+        modalCaption.style.display = 'none';
+      }
+
+      imgModal.classList.add('open');
+    }
+
+    function closeModal() {
+      imgModal.classList.remove('open');
+      modalImg.src = '';
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    imgModal.addEventListener('click', (e) => {
+      if (e.target === imgModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && imgModal.classList.contains('open')) closeModal();
+    });
+
+    // =========================================================================
     // Mode Lluminós / Fosc
     // =========================================================================
     const themeToggle = document.getElementById('themeToggle');
@@ -641,7 +815,12 @@
       document.getElementById('quizCounter').textContent = `Pregunta ${currentQ + 1} de ${quizOrder.length}`;
       document.getElementById('quizScore').textContent = `Encerts: ${score}`;
       document.getElementById('quizProgress').style.width = `${(currentQ / quizOrder.length) * 100}%`;
-      document.getElementById('quizImage').innerHTML = renderImgTag(item);
+
+      const quizImageBox = document.getElementById('quizImage');
+      quizImageBox.innerHTML = renderImgTag(item);
+      // Clic per ampliar sense mostrar el nom ni el codi (anti-trampes)
+      quizImageBox.onclick = () => openModal(item, false);
+
       document.getElementById('quizFeedback').style.display = 'none';
 
       const distractors = shuffle(PICTOGRAMS.filter(p => p.id !== item.id)).slice(0, 3);
@@ -713,6 +892,8 @@
             <span class="study-code">${p.code}</span>
           </div>
         `;
+        // Clic a qualsevol punt de la targeta per obrir el modal amb tota la informació
+        item.addEventListener('click', () => openModal(p, true));
         grid.appendChild(item);
       });
     }
